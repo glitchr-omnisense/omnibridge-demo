@@ -1,0 +1,8 @@
+# PHPStan at omnisense/omnibase's level (6) on what this package owns - the classes it took from the core at
+# 8.0 passed it there with no baseline entry. The kernel tests need the host application (App\Kernel), which
+# the CI does not install. A violation is fixed, not baselined.
+parameters:
+    level: 6
+    paths:
+        - src
+    reportUnmatchedIgnoredErrors: false

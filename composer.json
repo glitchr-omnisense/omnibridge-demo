@@ -1,0 +1,48 @@
+{
+    "name": "omnibridge/demo",
+    "type": "library",
+    "description": "omnibase's demonstration, a package a site installs or not: the `demo` environment - declared accounts one per role, reset every night (demo:reset), the sign-in page's note, a back office kept to its own accounts, no page indexed, no e-mail sent -, its classes under omnibase's Base\\ names (Base\\Demo\\*), framework-free; omnibridge/symfony and omnibridge/laravel hook it where it is installed",
+    "keywords": [
+        "omnibase",
+        "demo",
+        "demonstration"
+    ],
+    "homepage": "https://github.com/glitchr-studio/omnibridge-demo",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Marco Meyer"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "omnisense/omnibase": "^8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Base\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\Base\\Demo\\": "tests/Demo/"
+        }
+    },
+    "suggest": {
+        "omnibridge/symfony": "The demonstration under Symfony: its subscribers (noindex, no e-mail, the back office's secrets), the one-click route, demo:reset, the guard at boot (^3.4)",
+        "omnibridge/laravel": "The demonstration under Laravel: its middleware, mail transport, one-click route and demo:reset (^2.1)",
+        "omnipack/admin": "The back office's « Démonstration » screen (which accounts may sign in) and its banner",
+        "doctrine/doctrine-fixtures-bundle": "demo:reset reloads the fixtures",
+        "symfony/lock": "demo:reset runs under a lock: two resets never run at once"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-1.x": "1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kept compatible with PHPUnit 9.6 (the omnibase harness) and 11 (CI). The kernel tests boot the host
+     application (the harness, or a site's suite) and are skipped without it. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         bootstrap="tests/bootstrap.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="demo">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
