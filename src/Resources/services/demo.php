@@ -38,9 +38,6 @@ return [
         'symfony' => ['arguments' => ['$doctrine' => '@?doctrine']],
     ],
     ['class' => 'Base\Demo\DemoSafeguards', 'public' => true, 'autowire' => true],
-    // The rule the persistences' listeners apply (omnibridge/doctrine's DemoAccountLockSubscriber, omnibridge/eloquent's
-    // DemoAccountLockListener): declared, so that it is given the mode (base.demo.enabled) where they ask for it.
-    ['class' => 'Base\Demo\DemoAccountLock', 'public' => true, 'autowire' => true],
     [
         'class' => 'Base\Demo\DemoSecrets',
         'public' => true,
@@ -51,7 +48,6 @@ return [
             '%base.demo.admin_password%',
             '%base.demo.identifier_passwords%',
             '@Base\Demo\DemoSwitches',
-            '@Base\Demo\DemoMode',
         ],
     ],
     [

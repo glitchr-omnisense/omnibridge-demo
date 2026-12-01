@@ -13,38 +13,29 @@ namespace Base\Demo;
  *    signed in, whatever their roles give them elsewhere (the kitchen's ROLE_STAFF reading the orders under /admin).
  *    Which page belongs to the back office is the host's to say (its routes).
  *
- * What an account signs in with is DemoSecrets'. With base.demo.enabled off (DemoMode), none: the site is left as
- * if omnibridge/demo were not installed, whatever hooks it.
+ * What an account signs in with is DemoSecrets'.
  */
 final class DemoSafeguards
 {
-    public function __construct(
-        private readonly DemoAccountRegistry $accounts,
-        private readonly ?DemoMode $mode = null,
-    ) {
+    public function __construct(private readonly DemoAccountRegistry $accounts)
+    {
     }
 
     /** @return array<string, string> the headers every response of a demonstration carries */
     public function headers(): array
     {
-        return $this->off() ? [] : ['X-Robots-Tag' => 'noindex, nofollow'];
+        return ['X-Robots-Tag' => 'noindex, nofollow'];
     }
 
-    /** Whether an e-mail is refused: always, in a demonstration that is on. */
+    /** Whether an e-mail is refused: always, in a demonstration. */
     public function refusesMail(): bool
     {
-        return !$this->off();
+        return true;
     }
 
     /** Whether a page of the back office is refused to this account; a visitor not signed in is the sign-in's to ask. */
     public function refusesBackOffice(?object $user): bool
     {
-        return !$this->off() && null !== $user && !$this->accounts->isAdministrator($user);
-    }
-
-    /** The demonstration switched off (base.demo.enabled); without a mode, a host that hooks this in `demo` alone. */
-    private function off(): bool
-    {
-        return null !== $this->mode && !$this->mode->isEnabled();
+        return null !== $user && !$this->accounts->isAdministrator($user);
     }
 }

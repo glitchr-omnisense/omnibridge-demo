@@ -13,8 +13,10 @@ page, clicks the note beside the form - "Patient" -, and signs in. The back offi
 public: [its accounts sign in with a secret](#the-back-office).
 
 Everything below lives in omnibridge/demo (omnisense/omnibase's until 8.0, under the same `Base\` names) and is
-active when `kernel.environment` is `demo` and `base.demo.enabled` is on, and only then. In dev, test and prod
-none of it acts: no route, no listener, no header. Without the package, nothing of it exists at all. What an
+active when `kernel.environment` is `demo`, and only then. In dev, test and prod
+none of it acts: no route, no listener, no header. **The package is the switch**, as a debug bundle is: on where it
+is installed and `APP_ENV=demo`; `composer remove omnibridge/demo` turns it off, `demo` environment included -
+nothing of it exists then. Install it only on a site that is shown as a demonstration. What an
 application adds to run it is listed in omnibase's [Scaffolding a site](https://github.com/glitchr-omnisense/omnibase/blob/main/docs/scaffold.md#demo).
 
 ## Declaring the accounts
@@ -456,15 +458,12 @@ base:
 ## Configuration
 
 The `demo` section of omnibase's `base:` (`config:dump-reference base`), read by the core's schema where this
-package is installed; `enabled` is new in 1.0:
+package is installed:
 
 ```yaml
 base:
     demo:
 
-        # Whether the demonstration runs in the `demo` environment where this package is installed (on by default;
-        # an environment variable through %env(bool:NAME)%). Off: the site behaves as if the package were absent.
-        enabled:              true
 
         # The DSN of the production database ("mysql://host:3306/name"; user and password are not compared). The demo environment refuses to start on it - and refuses to start while this is unset.
         production_database:  null

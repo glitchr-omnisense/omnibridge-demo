@@ -12,7 +12,7 @@ composer require omnibridge/demo
 It was omnisense/omnibase's until 8.0, which moved it out (a decision of Marco's: a site that is no demonstration
 carries nothing of it). Its classes keep omnibase's names, the portable `Base\` + `App\` convention:
 
-- `Base\Demo\*`: `DemoMode` (the `demo` environment and `base.demo.enabled`), `DemoAccount`,
+- `Base\Demo\*`: `DemoMode` (the `demo` environment), `DemoAccount`,
   `DemoAccountProviderInterface` (what a bundle or the application declares), `DemoAccountRegistry`,
   `DemoAccountFactory` (the declarations as rows), `DemoAccountLock` (what an account keeps), `DemoGuard` (no
   debug, never the production database), `DemoSecrets` (what an account signs in with), `DemoSwitches` (the back
@@ -33,8 +33,11 @@ transport, the one-click route, `demo:reset`), omnibridge/doctrine and omnibridg
 their unit of work), omnipack/admin (the « Démonstration » screen, the banner). Each piece has one owner: the rules
 here, each host's glue in its bridge.
 
-`base.demo.enabled` (on by default) switches the demonstration off without removing the package: the site then
-behaves as if it were absent.
+**On or off is the package itself**, like a debug bundle: the demonstration is on where omnibridge/demo is installed
+and the site runs `APP_ENV=demo`, and nowhere else. `composer remove omnibridge/demo` turns it off - the site, in
+`demo` too, then has nothing of it: no banner nor note, no header, its e-mails sent, its back office as usual, no
+`demo:reset`, no « Démonstration » screen. Install it only on the sites that are shown as a demonstration. Which
+declared accounts may sign in is the back office's « Démonstration » screen (`DemoSwitches`).
 
 The documentation: [docs/demo.md](docs/demo.md).
 

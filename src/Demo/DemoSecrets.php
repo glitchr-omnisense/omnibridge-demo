@@ -9,8 +9,7 @@ namespace Base\Demo;
  * tier's secret is not set its accounts have no password at all, unless they are open (DemoSwitches: the back
  * office's « Démonstration » screen, else base.demo.identifier_passwords): then their own identifier, as the public
  * accounts have. A public account the switches closed has no password either. Read by Base\Auth\DemoPasswords (omniauth) and by
- * omnibridge/symfony's DemoBackOfficeSubscriber (Symfony's sign-in form). With base.demo.enabled off (DemoMode), every
- * account's own stored password.
+ * omnibridge/symfony's DemoBackOfficeSubscriber (Symfony's sign-in form).
  */
 final class DemoSecrets
 {
@@ -20,7 +19,6 @@ final class DemoSecrets
         #[\SensitiveParameter] private readonly ?string $adminSecret = null,
         private readonly bool|string|null $identifierPasswords = null,
         private readonly ?DemoSwitches $switches = null,
-        private readonly ?DemoMode $mode = null,
     ) {
     }
 
@@ -30,9 +28,6 @@ final class DemoSecrets
      */
     public function for(object $account): string|null|false
     {
-        if (null !== $this->mode && !$this->mode->isEnabled()) {
-            return false;
-        }
         $secret = match (true) {
             $this->accounts->isSuperAdmin($account) => $this->superAdminSecret,
             $this->accounts->isAdministrator($account) => $this->adminSecret,

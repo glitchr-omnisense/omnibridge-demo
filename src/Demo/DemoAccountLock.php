@@ -24,7 +24,6 @@ final class DemoAccountLock
         private readonly DemoAccountRegistry $accounts,
         private readonly PasswordHasherFactoryInterface $hashers,
         private readonly ?TranslatorInterface $translator = null,
-        private readonly ?DemoMode $mode = null,
     ) {
     }
 
@@ -35,9 +34,6 @@ final class DemoAccountLock
      */
     public function declarationOf(User $user, array $original): ?DemoAccount
     {
-        if (null !== $this->mode && !$this->mode->isEnabled()) {
-            return null; // the demonstration switched off (base.demo.enabled): nobody's account is locked
-        }
         if (!$original) {
             return null; // not written yet: an account being created is nobody's demonstration account
         }

@@ -4,7 +4,7 @@
  * omnibridge/demo's options: the `demo` section of omnisense/omnibase's `base:` (Base\Options), which the core's
  * schema (src/Resources/options.php) takes from here where this package is installed - so every host reads them as
  * the core's: the parameters base.demo.*, config:dump-reference base under Symfony, config/base.php under Laravel.
- * Read in every environment, acted on in `demo` only, and only while base.demo.enabled is on (docs/demo.md).
+ * Read in every environment, acted on in `demo` only (docs/demo.md).
  * In Omnibridge\Options\Processor's node format.
  */
 
@@ -14,7 +14,6 @@ $strings = static fn (array $default, ?string $info = null): array => ['type' =>
 $section = static fn (array $children): array => ['type' => 'array', 'defaults' => true, 'children' => $children];
 
 return $section([
-    'enabled' => $bool(true, 'Whether the demonstration runs in the `demo` environment where this package is installed (on by default; an environment variable through %env(bool:NAME)%). Off: the site behaves as if the package were absent - no account offered, no carousel, no one-click sign-in, no safeguard, demo:reset refused.'),
     'production_database' => $scalar(null, 'The DSN of the production database ("mysql://host:3306/name"; user and password are not compared). The demo environment refuses to start on it - and refuses to start while this is unset.'),
     'superadmin_password' => $scalar('%env(default::DEMO_SUPERADMIN_PASSWORD)%', 'The super-administrator\'s password in the demo environment: a secret (DEMO_SUPERADMIN_PASSWORD). Unset or empty: no account whose roles reach ROLE_SUPERADMIN can sign in there.'),
     'admin_roles' => $strings(['ROLE_ADMIN'], 'The roles that open the back office. In the demo environment an account whose roles reach one of them is not offered to visitors - neither in the banner nor on the sign-in page - and signs in with base.demo.admin_password or not at all. Empty: the back office is as public as the rest of the demonstration. A real business lists its own management roles here too (a shop\'s ROLE_STAFF): one account per role is then asked of the public roles alone.'),
