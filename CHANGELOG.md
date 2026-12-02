@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.3]
+
+- The release of 1.0.0: an empty phpstan-baseline.neon, which the CI's PHPStan step expects.
+
 ## [1.0.2]
 
 - The release of 1.0.0: the CI installs what the suite and PHPStan name (omnibridge/symfony, omnibridge/doctrine,

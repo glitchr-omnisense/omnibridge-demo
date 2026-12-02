@@ -2,6 +2,7 @@
 # 7.4 passed it there with no baseline entry. As the core's: its extension (the finder language) and its bootstrap
 # (the App\ classes the package names are the Base\ ones, aliased as at run time). A violation is fixed, not baselined.
 includes:
+    - phpstan-baseline.neon
     - vendor/omnisense/omnibase/extension.neon
 
 parameters:
