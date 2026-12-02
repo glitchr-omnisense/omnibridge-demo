@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.2]
+
+- The release of 1.0.0: the CI installs what the suite and PHPStan name (omnibridge/symfony, omnibridge/doctrine,
+  omnisense/omniauth, symfony/lock and symfony/mailer in require-dev) and reads the core's PHPStan extension and bootstrap.
+
 ## [1.0.1]
 
 - The release of 1.0.0: its CI stopped at the install, omnibase's Composer plugin (omnibridge/composer) not allowed.

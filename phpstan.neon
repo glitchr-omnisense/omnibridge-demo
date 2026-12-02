@@ -1,8 +1,13 @@
 # PHPStan at omnisense/omnibase's level (6) on what this package owns - the classes it took from the core at
-# 8.0 passed it there with no baseline entry. The kernel tests need the host application (App\Kernel), which
-# the CI does not install. A violation is fixed, not baselined.
+# 7.4 passed it there with no baseline entry. As the core's: its extension (the finder language) and its bootstrap
+# (the App\ classes the package names are the Base\ ones, aliased as at run time). A violation is fixed, not baselined.
+includes:
+    - vendor/omnisense/omnibase/extension.neon
+
 parameters:
     level: 6
     paths:
         - src
+    bootstrapFiles:
+        - vendor/omnisense/omnibase/tests/phpstan-bootstrap.php
     reportUnmatchedIgnoredErrors: false
