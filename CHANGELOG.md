@@ -1,7 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
 ## [1.0.0]
 
 The demonstration out of omnisense/omnibase (its 7.4), a package a site installs or not.
