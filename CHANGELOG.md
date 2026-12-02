@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1]
+
+- The release of 1.0.0: its CI stopped at the install, omnibase's Composer plugin (omnibridge/composer) not allowed.
+
 ## [1.0.0]
 
 The demonstration out of omnisense/omnibase (its 7.4), a package a site installs or not.

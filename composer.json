@@ -44,5 +44,12 @@
         "branch-alias": {
             "dev-1.x": "1.x-dev"
         }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "omnibridge/composer": true,
+            "php-http/discovery": true
+        }
     }
 }
