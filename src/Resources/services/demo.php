@@ -8,7 +8,7 @@
  * only Symfony's container gives it (its own services' ids), which replaces the arguments there. Read alike by
  * omnibridge/symfony (in this group's place among its own definitions), omnibridge/laravel and Omnibridge\Container.
  * Written from the definitions the former config/services/demo.php registered; omnibase's docs/20-architecture/services.md.
- * Moved out of omnisense/omnibase at 8.0 with the classes it names, and the Twig extension of its group "twig".
+ * Moved out of omnisense/omnibase at 7.4 with the classes it names, and the Twig extension of its group "twig".
  */
 
 return [

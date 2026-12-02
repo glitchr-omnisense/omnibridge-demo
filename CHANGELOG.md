@@ -4,7 +4,7 @@
 
 ## [1.0.0]
 
-The demonstration out of omnisense/omnibase (its 8.0), a package a site installs or not.
+The demonstration out of omnisense/omnibase (its 7.4), a package a site installs or not.
 
 ### Added
 
