@@ -22,6 +22,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *    (dbname_suffix: _demo), whatever base.demo.production_database says - a
  *    production server spelt another way (an alias, an address) is not
  *    emptied for having been compared with the wrong name.
+ *
+ * The connections are Doctrine's registry's, or - on a host without one - the
+ * parameters of those the application writes to, by name.
  */
 class DemoGuard
 {
@@ -29,8 +32,27 @@ class DemoGuard
         private readonly DemoMode $mode,
         #[Autowire('%kernel.debug%')] private readonly bool $debug,
         #[Autowire('%base.demo.production_database%')] private readonly ?string $productionDatabase = null,
-        private readonly ?ConnectionRegistry $doctrine = null,
+        private readonly ConnectionRegistry|iterable|null $doctrine = null,
     ) {
+    }
+
+    /**
+     * Every connection's parameters, by name: Doctrine's (the registry's), or the host's own handed as DBAL names
+     * them (driver, host, port, dbname - path for SQLite -, primary, replica) where it has no such registry.
+     *
+     * @return iterable<int|string, array<string, mixed>>
+     */
+    private function connections(): iterable
+    {
+        if ($this->doctrine instanceof ConnectionRegistry) {
+            foreach ($this->doctrine->getConnections() as $name => $connection) {
+                yield $name => $connection->getParams();
+            }
+
+            return;
+        }
+
+        yield from $this->doctrine ?? [];
     }
 
     /** @throws DemoRefusedException */
@@ -49,8 +71,7 @@ class DemoGuard
             throw new DemoRefusedException('The demo environment does not start without base.demo.production_database (the DSN of the production database, e.g. "mysql://%env(DOCTRINE_DATABASE_HOST)%:3306/%env(DOCTRINE_DATABASE)%"): it could not tell that it is not running on it.');
         }
 
-        foreach ($this->doctrine?->getConnections() ?? [] as $name => $connection) {
-            $params = $connection->getParams();
+        foreach ($this->connections() as $name => $params) {
             // A primary and its replicas: the primary is the one written to, the others are checked as well.
             foreach ([$params, $params['primary'] ?? null, ...array_values($params['replica'] ?? [])] as $server) {
                 if (!\is_array($server) || null === $target = self::target($server)) {

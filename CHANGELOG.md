@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0]
+
+- `DemoGuard` takes the connections of a host without Doctrine's registry: their parameters by name, as DBAL names
+  them (driver, host, port, dbname - path for SQLite -, primary, replica), in place of the registry. omnibridge/laravel
+  hands Laravel's own, which nothing compared until now.
+
 ## [1.2.0]
 
 - The `demo` environment starts - and `demo:reset` runs - on a database named after it alone: `DemoGuard` refuses

@@ -88,6 +88,19 @@ class DemoGuardTest extends TestCase
         $this->assertFalse(DemoGuard::namedAfterDemo('sqlite:/srv/demo/var/data.db'), 'the file, not its folder');
     }
 
+    public function testConnectionsHandedWithoutARegistry(): void
+    {
+        (new DemoGuard(new DemoMode('demo'), false, 'mysql://database:3306/site', ['mysql' => self::DEMO]))->check();
+        foreach ([['mysql' => self::PROD], ['mysql' => self::DEMO, 'reports' => ['host' => 'elsewhere'] + self::PROD]] as $connections) {
+            try {
+                (new DemoGuard(new DemoMode('demo'), false, 'mysql://database:3306/site', $connections))->check();
+                $this->fail('Refused: '.json_encode($connections));
+            } catch (DemoRefusedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testNoProductionDatabaseNamedIsRefused(): void
     {
         $this->expectException(DemoRefusedException::class);
