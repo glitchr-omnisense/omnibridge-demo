@@ -16,7 +16,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *    every night. The application says which one production's is
  *    (base.demo.production_database, a DSN); a connection that reaches the
  *    same server, port and database name is refused, whoever signs in to it.
- *    Left unset, nothing can be compared: refused too.
+ *    Left unset, nothing can be compared: refused too;
+ *  - a database not named after the demonstration: every connection's
+ *    database (its file, for SQLite) carries "demo" in its name
+ *    (dbname_suffix: _demo), whatever base.demo.production_database says - a
+ *    production server spelt another way (an alias, an address) is not
+ *    emptied for having been compared with the wrong name.
  */
 class DemoGuard
 {
@@ -45,10 +50,28 @@ class DemoGuard
         }
 
         foreach ($this->doctrine?->getConnections() ?? [] as $name => $connection) {
-            if (self::target($connection->getParams()) === $production) {
-                throw new DemoRefusedException(sprintf('The demo environment does not start on the production database: the "%s" connection reaches %s, which base.demo.production_database names. Give the demonstration its own (doctrine.dbal.connections.%s.dbname_suffix: _demo under when@demo).', $name, $production, $name));
+            $params = $connection->getParams();
+            // A primary and its replicas: the primary is the one written to, the others are checked as well.
+            foreach ([$params, $params['primary'] ?? null, ...array_values($params['replica'] ?? [])] as $server) {
+                if (!\is_array($server) || null === $target = self::target($server)) {
+                    continue;
+                }
+                if ($target === $production) {
+                    throw new DemoRefusedException(sprintf('The demo environment does not start on the production database: the "%s" connection reaches %s, which base.demo.production_database names. Give the demonstration its own (doctrine.dbal.connections.%s.dbname_suffix: _demo under when@demo).', $name, $production, $name));
+                }
+                if (!self::namedAfterDemo($target)) {
+                    throw new DemoRefusedException(sprintf('The demo environment starts on a database named after it alone: the "%s" connection reaches %s, whose name does not carry "%s". Give the demonstration its own (doctrine.dbal.connections.%s.dbname_suffix: _demo under when@demo).', $name, $target, DemoMode::ENVIRONMENT, $name));
+                }
             }
         }
+    }
+
+    /** Whether a target (target()) is a database of the demonstration: "demo" in its name, or in its file's for SQLite. */
+    public static function namedAfterDemo(string $target): bool
+    {
+        $name = str_starts_with($target, 'sqlite:') ? basename($target) : substr((string) strrchr($target, '/'), 1);
+
+        return false !== stripos($name, DemoMode::ENVIRONMENT);
     }
 
     /**

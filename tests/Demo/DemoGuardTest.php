@@ -50,6 +50,44 @@ class DemoGuardTest extends TestCase
         (new DemoGuard(new DemoMode('demo'), false, 'mysql://another-user:another-password@DATABASE/site', $this->doctrine(self::PROD)))->check();
     }
 
+    public function testADatabaseNotNamedAfterTheDemonstrationIsRefused(): void
+    {
+        // Production's server spelt another way than base.demo.production_database does: not the same target, refused all the same.
+        $elsewhere = ['host' => '10.0.0.5'] + self::PROD;
+        try {
+            (new DemoGuard(new DemoMode('demo'), false, 'mysql://database:3306/site', $this->doctrine($elsewhere)))->check();
+            $this->fail('A database whose name does not carry "demo" is refused.');
+        } catch (DemoRefusedException $e) {
+            $this->assertStringContainsString('named after it', $e->getMessage());
+        }
+
+        foreach ([
+            ['driver' => 'pdo_sqlite', 'path' => '/srv/app/var/data.db'],
+            ['driver' => 'pdo_mysql', 'primary' => self::PROD, 'replica' => []],
+            ['driver' => 'pdo_mysql', 'primary' => self::DEMO, 'replica' => [['host' => 'replica'] + self::PROD]],
+        ] as $params) {
+            try {
+                (new DemoGuard(new DemoMode('demo'), false, 'mysql://elsewhere:3306/other', $this->doctrine($params)))->check();
+                $this->fail('Refused: '.json_encode($params));
+            } catch (DemoRefusedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        foreach ([
+            ['driver' => 'pdo_sqlite', 'path' => '/srv/app/var/data_demo.db'],
+            ['driver' => 'pdo_sqlite', 'memory' => true],
+            ['driver' => 'pdo_mysql', 'primary' => self::DEMO, 'replica' => [['host' => 'replica'] + self::DEMO]],
+        ] as $params) {
+            (new DemoGuard(new DemoMode('demo'), false, 'mysql://database:3306/site', $this->doctrine($params)))->check();
+            $this->addToAssertionCount(1);
+        }
+
+        $this->assertTrue(DemoGuard::namedAfterDemo('database:3306/site_demo'));
+        $this->assertFalse(DemoGuard::namedAfterDemo('demo-server:3306/site'), 'the name of the database, not the server\'s');
+        $this->assertFalse(DemoGuard::namedAfterDemo('sqlite:/srv/demo/var/data.db'), 'the file, not its folder');
+    }
+
     public function testNoProductionDatabaseNamedIsRefused(): void
     {
         $this->expectException(DemoRefusedException::class);

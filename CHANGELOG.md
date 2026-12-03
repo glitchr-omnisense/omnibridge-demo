@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0]
+
+- The `demo` environment starts - and `demo:reset` runs - on a database named after it alone: `DemoGuard` refuses
+  a connection whose database name (its file's, for SQLite; a primary's and each replica's) does not carry `demo`,
+  whatever `base.demo.production_database` says. A production server reached under another spelling than the one
+  named (an alias, an address) is no more emptied for having been compared with the wrong name. Sites that follow
+  the documented `dbname_suffix: '_demo'` change nothing; a demonstration on a database named otherwise is renamed.
+  `DemoGuard::namedAfterDemo()`.
+
 ## [1.1.0]
 
 - A developer's own site lists its fixtures' accounts on the sign-in pages: the « Mode démonstration » note, titled

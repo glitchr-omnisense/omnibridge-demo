@@ -234,7 +234,7 @@ the same checkout.
 | **The staff's second factor** | `base.security.two_factor.required_roles` and the administrator's "mandatory for everyone" are lifted **for the demonstration accounts**; any other account is asked as usual. |
 | **The back office** | Its accounts (`base.demo.admin_roles`) are offered to nobody and sign in with `base.demo.admin_password` (the `DEMO_ADMIN_PASSWORD` secret) or not at all; it answers 403 to every other account. |
 | **The super-administrator** | Signs in with `base.demo.superadmin_password` (the `DEMO_SUPERADMIN_PASSWORD` secret) or not at all. |
-| **Starting** | Refused in debug, and on the production database. |
+| **Starting** | Refused in debug, on the production database, and on any database whose name does not carry `demo`. |
 | **Payments** | omnibase/marketplace offers its `dev` gateway and none of omnisense/omnitrade's (its `docs/dev-gateway-and-keys.md`). |
 
 ### E-mail: refused, not looped back
@@ -392,6 +392,14 @@ command - throws `Base\Exception\DemoRefusedException` when:
 
 - **`base.demo.production_database` is unset**: nothing could be compared,
   and `demo:reset` empties the database it is given.
+- **a connection's database is not named after the demonstration**: its name
+  (its file's, for SQLite; a primary's and each replica's) carries `demo`, as
+  `dbname_suffix: '_demo'` gives it. This one does not depend on what
+  `production_database` says: production's server reached under another
+  spelling (an alias, an address) is refused all the same.
+
+Nothing turns the demonstration on but the environment's name: there is no
+setting or variable to enable it, and `demo:reset` runs in `demo` alone.
 
 ## One configuration for prod and demo
 
