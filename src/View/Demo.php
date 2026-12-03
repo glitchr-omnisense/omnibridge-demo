@@ -69,14 +69,18 @@ final class Demo
      * super-administrator (its fixture named after its role, "superadmin") and the declared accounts that open the
      * back office where their password is their identifier (base.demo.identifier_passwords, their secret not set:
      * DemoSecrets decides), then the accounts offered (accounts()) with theirs. A secret is never listed: an account
-     * that signs in with one is left out. None outside `demo`.
+     * that signs in with one is left out. Outside `demo`, a developer's own accounts
+     * (devAccounts()) where DemoMode::offersDevAccounts() says so, else none.
      *
      * @return list<array{identifier: string, password: string, label: string}> the label a translation key
      */
     public function signInAccounts(): array
     {
-        if (!$this->mode->isActive() || null === $this->registry || null === $this->factory) {
+        if (null === $this->registry || null === $this->factory) {
             return [];
+        }
+        if (!$this->mode->isActive()) {
+            return $this->mode->offersDevAccounts() ? $this->devAccounts() : [];
         }
 
         $accounts = [];
@@ -98,6 +102,37 @@ final class Demo
         }
         foreach ($this->accounts() as $account) {
             $accounts[] = ['identifier' => $account->identifier, 'password' => $account->getPassword(), 'label' => $account->label];
+        }
+
+        return $accounts;
+    }
+
+    /**
+     * What a developer types on their own site (DemoMode::offersDevAccounts()): the super-administrator, then every
+     * declared account - the back office's first -, those the fixtures made, each with the password the fixtures
+     * gave it (its identifier unless declared otherwise).
+     *
+     * @return list<array{identifier: string, password: string, label: string}>
+     */
+    private function devAccounts(): array
+    {
+        $declared = $this->registry->all();
+        $offered = $this->registry->offered();
+        $candidates = [self::SUPER_ADMIN => ['@demo.sign_in.super_admin', self::SUPER_ADMIN]];
+        foreach ([...array_diff_key($declared, $offered), ...$offered] as $identifier => $account) {
+            $candidates[(string) $identifier] = [$account->label, $account->getPassword()];
+        }
+
+        $accounts = [];
+        foreach ($candidates as $identifier => [$label, $password]) {
+            try {
+                $user = $this->factory->find((string) $identifier);
+            } catch (\Throwable) {
+                return []; // no database yet: the page still answers
+            }
+            if (null !== $user) {
+                $accounts[] = ['identifier' => (string) $identifier, 'password' => $password, 'label' => $label];
+            }
         }
 
         return $accounts;

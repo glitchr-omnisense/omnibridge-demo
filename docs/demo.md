@@ -310,6 +310,14 @@ environment variable or `.env.demo.local`, never `.env.demo`. Once in, the
 account is a demonstration account like the others: its credentials do not
 change, the staff's second factor is not asked of it.
 
+**`base.demo.dev_accounts`** (unset by default): outside the demonstration, the
+sign-in pages of a developer's own site show the same note, titled « Comptes de
+développement », with the super-administrator and every declared account - the
+back office's too - and the password the fixtures gave each (its identifier).
+Unset, it is on in the `dev` environment only; `false` turns it off, `true`
+turns it on in another environment - never in `prod`. Nothing else of the
+demonstration applies there: no banner, no reset, no lifted second factor.
+
 **`base.demo.identifier_passwords`** (`DEMO_IDENTIFIER_PASSWORDS=1`, off by
 default, 7.3): where a tier's secret is not set, its accounts - the back
 office's and the super-administrator's - sign in with their own identifier as

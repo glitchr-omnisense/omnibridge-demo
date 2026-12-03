@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0]
+
+- A developer's own site lists its fixtures' accounts on the sign-in pages: the « Mode démonstration » note, titled
+  « Comptes de développement », with the super-administrator and every declared account - the back office's too -
+  and their identifier as password, as the fixtures make them. `base.demo.dev_accounts`: unset, on in the `dev`
+  environment only; `false` turns it off, `true` on elsewhere - never in `prod`, and not in `demo`, which keeps its
+  own list. `DemoMode::offersDevAccounts()`; `demo_sign_in_accounts()` gives them, `demo_mode()` stays false.
+  Nothing else of the demonstration applies outside `demo`.
+
 ## [1.0.3]
 
 - The release of 1.0.0: an empty phpstan-baseline.neon, which the CI's PHPStan step expects.

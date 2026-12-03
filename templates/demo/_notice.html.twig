@@ -5,7 +5,8 @@
     identifier and password, « Cliquer pour remplir »; the whole note is the button that fills the sign-in form with them
     and focuses the password - the visitor sends it (the route security_loginDemo stays for a site's own page). A pen
     arrow, drawn in the main colour, goes from the note to the form's identifier. The role names the slide and its dot,
-    read aloud, not printed. Nothing elsewhere.
+    read aloud, not printed. Outside `demo`, the same note titled « Comptes de développement » where the site lists its
+    fixtures' accounts for the developer (base.demo.dev_accounts: `dev` by default); nothing elsewhere.
 
     The note stands beside the nearest card that holds the page's password field (.card, .login-card or an element
     marked data-demo-anchor), on the side that has room; on a narrow screen (< 56rem) or without room, in the flow,
@@ -18,10 +19,11 @@
     one below. Its look hangs on .base-demo-notice, in the site's main colour (--base-demo-color, else --admin-accent,
     --accent, the text's), the site's fonts; to rewrite it, templates/bundles/BaseBundle/demo/_notice.html.twig.
 #}
-{% if demo_mode() %}
 {% set accounts = demo_sign_in_accounts() %}
-<section class="base-demo-notice" aria-label="{{ '@demo.sign_in.title'|trans }}" data-demo-notice-sign-in{% if accounts is not empty %} role="button" tabindex="0" aria-describedby="base-demo-notice-hint"{% endif %}>
-    <strong class="base-demo-notice-title">{{ '@demo.sign_in.title'|trans }}</strong>
+{% if demo_mode() or accounts is not empty %}
+{% set title = demo_mode() ? '@demo.sign_in.title' : '@demo.sign_in.dev_title' %}
+<section class="base-demo-notice" aria-label="{{ title|trans }}" data-demo-notice-sign-in{% if accounts is not empty %} role="button" tabindex="0" aria-describedby="base-demo-notice-hint"{% endif %}>
+    <strong class="base-demo-notice-title">{{ title|trans }}</strong>
     {% if accounts|length > 1 %}
     <div class="base-demo-notice-nav">
         <button type="button" class="base-demo-notice-arrow" data-demo-slide="-1" aria-label="{{ '@demo.sign_in.previous'|trans }}">&#8249;</button>

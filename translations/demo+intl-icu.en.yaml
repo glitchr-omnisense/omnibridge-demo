@@ -3,6 +3,7 @@ banner:
     text: "data reset every night"
 sign_in:
     title: "Demonstration mode"
+    dev_title: "Development accounts"
     super_admin: "Super-administrator"
     pick: "Sign in with one of these accounts:"
     identifier: "Identifier"

@@ -3,6 +3,7 @@ banner:
     text: "données remises à zéro chaque nuit"
 sign_in:
     title: "Mode démonstration"
+    dev_title: "Comptes de développement"
     super_admin: "Super-administrateur"
     pick: "Connectez-vous avec l'un de ces comptes :"
     identifier: "Identifiant"
