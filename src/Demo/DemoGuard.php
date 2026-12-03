@@ -28,6 +28,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 class DemoGuard
 {
+    /** @param ConnectionRegistry|iterable<int|string, array<string, mixed>>|null $doctrine the registry, or the connections' parameters by name */
     public function __construct(
         private readonly DemoMode $mode,
         #[Autowire('%kernel.debug%')] private readonly bool $debug,
