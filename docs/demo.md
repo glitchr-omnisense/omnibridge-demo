@@ -191,7 +191,7 @@ In order: it **refuses outside `demo`** (and on what the guard below
 refuses); takes a lock (`symfony/lock`, the `lock.factory` service: two resets
 never overlap); empties the directories of `base.demo.reset.purge`; runs
 `doctrine:fixtures:load`; creates the declared accounts the fixtures left out;
-deletes the uploaded files no row names any more (`uploader:entities
+runs the application's commands of `base.demo.reset.commands`; deletes the uploaded files no row names any more (`uploader:entities
 --delete-orphans`, unless `base.demo.reset.orphans: false`); empties every
 cache pool and Doctrine's second-level cache. Each step is written to the
 output and to the log; the exit code is not 0 when one failed.
@@ -211,7 +211,19 @@ when@demo:
             reset:
                 purge:                                   # storages of the application's own
                     - '%kernel.project_dir%/var/storage/documents'
+                commands:                                # what else follows the rows
+                    - typesense:create
+                    - typesense:update
 ```
+
+**What is built from the rows is rebuilt with them.** A search index goes on
+answering yesterday's accounts and pages once the fixtures are back: name the
+commands that rebuild it in `commands`. They run by name, without arguments,
+in their order, after the fixtures and the accounts; each runs whatever the
+one before answered, and the reset fails with any of them. They run on what
+the `demo` environment is configured with: give the demonstration a search
+server of its own, as it has a database of its own - nothing compares that
+one with production's.
 
 The sessions open at that moment end: the accounts are new rows.
 
@@ -458,6 +470,7 @@ base:
         reset:
             purge: []                     # directories demo:reset empties before the fixtures
             groups: []                    # fixture groups it loads (--group); none: every fixture
+            commands: []                  # the application's commands run after the fixtures (a search index)
             orphans: true                 # uploader:entities --delete-orphans after them
 ```
 
@@ -508,6 +521,9 @@ base:
 
             # The fixture groups demo:reset loads (doctrine:fixtures:load --group). Empty: every fixture.
             groups:               []
+
+            # The application's commands demo:reset runs once the fixtures are back, by name and in this order: what else follows the rows, such as a search index (typesense:create, typesense:update). Each runs without arguments, on what the demo environment is configured with.
+            commands:             []
 
             # Whether demo:reset deletes the uploaded files no row names any more (uploader:entities --delete-orphans).
             orphans:              true

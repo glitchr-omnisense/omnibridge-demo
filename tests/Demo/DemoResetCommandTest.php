@@ -3,6 +3,10 @@
 namespace Tests\Base\Demo;
 
 use Base\Console\Command\DemoResetCommand;
+use Base\Console\Commands;
+use Base\Console\Report;
+use Base\Console\Task\DemoReset;
+use Base\Console\Task\DemoResetInput;
 use Base\Demo\DemoAccountFactory;
 use Base\Demo\DemoAccountRegistry;
 use Base\Demo\DemoGuard;
@@ -118,6 +122,50 @@ class DemoResetCommandTest extends TestCase
         $this->assertSame([], array_diff(scandir($this->directory), ['.', '..']), 'what visitors sent is gone');
         $this->assertStringContainsString('2 file(s) removed', $tester->getDisplay());
         $this->assertStringContainsString('reset done', $tester->getDisplay());
+    }
+
+    /**
+     * The application's own commands (base.demo.reset.commands): run by name once the fixtures are back, in their
+     * order, each whatever the one before answered; the reset fails with any of them, its caches emptied all the same.
+     */
+    public function testItRunsTheApplicationsCommandsAfterTheFixtures(): void
+    {
+        if (!class_exists(LockFactory::class)) {
+            self::markTestSkipped('Requires symfony/lock.');
+        }
+        $mode = new DemoMode('demo');
+        $reset = fn (): DemoReset => new DemoReset($mode, new DemoGuard($mode, false, 'mysql://production.invalid/site'), null, null, new LockFactory(new InMemoryStore()));
+        $commands = fn (array $statuses): Commands => new class($statuses, $this->ran) implements Commands {
+            /** @param array<string, ?int> $statuses */
+            public function __construct(private array $statuses, private array &$ran)
+            {
+            }
+
+            public function run(string $name, array $arguments = []): ?int
+            {
+                $this->ran[] = $name;
+
+                return \array_key_exists($name, $this->statuses) ? $this->statuses[$name] : Report::SUCCESS;
+            }
+        };
+        $input = new DemoResetInput(commands: ['typesense:create', 'typesense:update']);
+
+        $report = $reset()->run($input, $commands([]));
+        $this->assertSame(Report::SUCCESS, $report->status());
+        $this->assertSame(['doctrine:fixtures:load', 'typesense:create', 'typesense:update', 'uploader:entities', 'cache:pool:clear'], $this->ran);
+
+        // One that fails, and one the application has not got: the others run, the reset says it failed.
+        foreach ([Report::FAILURE, null] as $status) {
+            $this->ran = [];
+            $report = $reset()->run($input, $commands(['typesense:create' => $status]));
+            $this->assertNotSame(Report::SUCCESS, $report->status());
+            $this->assertSame(['doctrine:fixtures:load', 'typesense:create', 'typesense:update', 'uploader:entities', 'cache:pool:clear'], $this->ran);
+        }
+
+        // None named: nothing but the reset's own.
+        $this->ran = [];
+        $this->assertSame(Report::SUCCESS, $reset()->run(new DemoResetInput(), $commands([]))->status());
+        $this->assertSame(['doctrine:fixtures:load', 'uploader:entities', 'cache:pool:clear'], $this->ran);
     }
 
     public function testTwoResetsNeverOverlap(): void

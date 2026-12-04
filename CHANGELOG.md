@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0]
+
+- `base.demo.reset.commands`: the application's own commands `demo:reset` runs once the fixtures and the accounts
+  are back, by name and in their order (`DemoResetInput::$commands`) - what else is built from the rows, such as a
+  search index (`typesense:create`, `typesense:update`), which went on answering the rows of the day before until
+  its own schedule. Each runs without arguments, whatever the one before answered; the reset fails with any of
+  them. Read by omnibridge/symfony ^3.5 and omnibridge/laravel ^2.5 (`omnibridge.demo.reset.commands`).
+
 ## [1.3.0]
 
 - `DemoGuard` takes the connections of a host without Doctrine's registry: their parameters by name, as DBAL names

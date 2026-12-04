@@ -25,6 +25,7 @@ return $section([
     'reset' => $section([
         'purge' => $strings([], 'Directories demo:reset empties before it reloads the fixtures: the files visitors sent to a storage of the application\'s own.'),
         'groups' => $strings([], 'The fixture groups demo:reset loads (doctrine:fixtures:load --group). Empty: every fixture.'),
+        'commands' => $strings([], 'The application\'s commands demo:reset runs once the fixtures are back, by name and in this order: what else follows the rows, such as a search index (typesense:create, typesense:update). Each runs without arguments, on what the demo environment is configured with.'),
         'orphans' => $bool(true, 'Whether demo:reset deletes the uploaded files no row names any more (uploader:entities --delete-orphans).'),
     ]),
 ]);

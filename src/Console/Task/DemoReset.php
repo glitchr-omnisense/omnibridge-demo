@@ -24,9 +24,11 @@ use Symfony\Component\Lock\LockFactory;
  *  3. the folders of base.demo.reset.purge emptied - the files the visitors sent;
  *  4. the fixtures reloaded (the host's doctrine:fixtures:load, the groups named), then the declared demonstration
  *     accounts they left out created (by DemoAccountFactory, where the host has one);
- *  5. the uploaded files no row names any more deleted (uploader:entities --delete-orphans, unless
+ *  5. the application's own commands of base.demo.reset.commands run, in their order: what else follows the rows and
+ *     would go on answering yesterday's - a search index rebuilt (typesense:create, typesense:update);
+ *  6. the uploaded files no row names any more deleted (uploader:entities --delete-orphans, unless
  *     base.demo.reset.orphans is off);
- *  6. the caches that would go on answering yesterday's rows emptied: every cache pool (cache:pool:clear --all),
+ *  7. the caches that would go on answering yesterday's rows emptied: every cache pool (cache:pool:clear --all),
  *     then the host's second-level cache.
  *
  * Each step is a line of the Report, timestamped, and logged; the Report fails when one failed.
@@ -110,6 +112,14 @@ final class DemoReset
                 $this->say($report, sprintf('no demonstration account for %s: declare one for each role below the back office (DemoAccountProviderInterface).', implode(', ', $roles)), 'warning');
             }
 
+            // The application's own: each is run, whatever the one before answered - the reset fails with any of them.
+            $failed = false;
+            foreach ($input->commands as $command) {
+                $ok = Report::SUCCESS === $this->call($commands, $report, $command, []);
+                $failed = $failed || !$ok;
+                $this->say($report, sprintf($ok ? '%s done.' : '%s failed.', $command), $ok ? 'info' : 'error');
+            }
+
             if ($input->orphans && !$input->keepFiles) {
                 $ok = Report::SUCCESS === $this->call($commands, $report, self::ORPHANS, ['--delete-orphans' => true]);
                 $this->say($report, $ok ? 'orphan uploads deleted.' : 'the orphan uploads could not be deleted.', $ok ? 'info' : 'warning');
@@ -123,7 +133,7 @@ final class DemoReset
 
             $this->say($report, sprintf('reset done in %.1f s.', microtime(true) - $started));
 
-            return $report;
+            return $failed ? $report->fail() : $report;
         } catch (\Throwable $e) {
             $this->say($report, sprintf('reset failed: %s', $e->getMessage()), 'error');
 
