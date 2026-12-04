@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0]
+
+- `base.demo.servers`: the servers the demonstration writes to besides its database, by a name of the application's
+  choosing (`search: '%env(resolve:TYPESENSE_HOST)%'`). `DemoGuard` (its fifth argument) refuses to let the `demo`
+  environment start - and `demo:reset` run, with the commands of `base.demo.reset.commands` - on one whose address
+  does not carry `demo`, or is empty: nothing told a search server of production's from the demonstration's own
+  until now. Only the servers listed are known to it.
+
 ## [1.4.0]
 
 - `base.demo.reset.commands`: the application's own commands `demo:reset` runs once the fixtures and the accounts

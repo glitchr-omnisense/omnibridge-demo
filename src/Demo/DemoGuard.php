@@ -21,19 +21,27 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *    database (its file, for SQLite) carries "demo" in its name
  *    (dbname_suffix: _demo), whatever base.demo.production_database says - a
  *    production server spelt another way (an alias, an address) is not
- *    emptied for having been compared with the wrong name.
+ *    emptied for having been compared with the wrong name;
+ *  - a server not named after the demonstration: what else the demonstration
+ *    writes to and `demo:reset` rebuilds - a search server, a storage - is the
+ *    application's to name (base.demo.servers, an address by name); each
+ *    carries "demo" too, and one left empty cannot be told from production's.
  *
  * The connections are Doctrine's registry's, or - on a host without one - the
  * parameters of those the application writes to, by name.
  */
 class DemoGuard
 {
-    /** @param ConnectionRegistry|iterable<int|string, array<string, mixed>>|null $doctrine the registry, or the connections' parameters by name */
+    /**
+     * @param ConnectionRegistry|iterable<int|string, array<string, mixed>>|null $doctrine the registry, or the connections' parameters by name
+     * @param array<int|string, mixed>                                            $servers  the other servers' addresses, by name (base.demo.servers)
+     */
     public function __construct(
         private readonly DemoMode $mode,
         #[Autowire('%kernel.debug%')] private readonly bool $debug,
         #[Autowire('%base.demo.production_database%')] private readonly ?string $productionDatabase = null,
         private readonly ConnectionRegistry|iterable|null $doctrine = null,
+        #[Autowire('%base.demo.servers%')] private readonly array $servers = [],
     ) {
     }
 
@@ -84,6 +92,16 @@ class DemoGuard
                 if (!self::namedAfterDemo($target)) {
                     throw new DemoRefusedException(sprintf('The demo environment starts on a database named after it alone: the "%s" connection reaches %s, whose name does not carry "%s". Give the demonstration its own (doctrine.dbal.connections.%s.dbname_suffix: _demo under when@demo).', $name, $target, DemoMode::ENVIRONMENT, $name));
                 }
+            }
+        }
+
+        foreach ($this->servers as $name => $address) {
+            $address = \is_scalar($address) ? trim((string) $address) : '';
+            if ('' === $address) {
+                throw new DemoRefusedException(sprintf('The demo environment does not start without the address of its "%s" server (base.demo.servers.%s is empty): it could not tell that it is not production\'s.', $name, $name));
+            }
+            if (false === stripos($address, DemoMode::ENVIRONMENT)) {
+                throw new DemoRefusedException(sprintf('The demo environment starts on servers named after it alone: its "%s" server is %s (base.demo.servers.%s), whose address does not carry "%s". Give the demonstration its own.', $name, $address, $name, DemoMode::ENVIRONMENT));
             }
         }
     }

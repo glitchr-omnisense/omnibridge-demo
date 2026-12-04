@@ -222,8 +222,9 @@ commands that rebuild it in `commands`. They run by name, without arguments,
 in their order, after the fixtures and the accounts; each runs whatever the
 one before answered, and the reset fails with any of them. They run on what
 the `demo` environment is configured with: give the demonstration a search
-server of its own, as it has a database of its own - nothing compares that
-one with production's.
+server of its own, as it has a database of its own, and name it in
+`base.demo.servers`: the guard then refuses one not named after the
+demonstration.
 
 The sessions open at that moment end: the accounts are new rows.
 
@@ -409,6 +410,19 @@ command - throws `Base\Exception\DemoRefusedException` when:
   `dbname_suffix: '_demo'` gives it. This one does not depend on what
   `production_database` says: production's server reached under another
   spelling (an alias, an address) is refused all the same.
+- **a server of `base.demo.servers` is not named after the demonstration**:
+  what else the demonstration writes to and `demo:reset` rebuilds - a search
+  server, a storage - is the application's to name there, each by its address
+  as the `demo` environment has it. Each address carries `demo`; one left
+  empty is refused too. The guard knows only the servers listed:
+
+  ```yaml
+  when@demo:
+      base:
+          demo:
+              servers:
+                  search: '%env(resolve:TYPESENSE_HOST)%'      # site-demo-search
+  ```
 
 Nothing turns the demonstration on but the environment's name: there is no
 setting or variable to enable it, and `demo:reset` runs in `demo` alone.
@@ -466,6 +480,7 @@ base:
         admin_roles: [ROLE_ADMIN]         # the roles that open the back office: not offered, signed in by the secret
         admin_password: '%env(default::DEMO_ADMIN_PASSWORD)%'
         identifier_passwords: '%env(default::DEMO_IDENTIFIER_PASSWORDS)%'  # 1: the back office's accounts too sign in with their identifier
+        servers: {}                       # the other servers the demonstration writes to, by name: each address carries "demo"
         exclude: []                       # declared identifiers this site leaves out
         reset:
             purge: []                     # directories demo:reset empties before the fixtures
@@ -511,6 +526,12 @@ base:
 
         # Whether, in the demo environment, the back office's accounts (the super-administrator's too) sign in with their own identifier as password where their secret (base.demo.superadmin_password, base.demo.admin_password) is not set: "superadmin" / "superadmin". DEMO_IDENTIFIER_PASSWORDS=1. Off by default: anyone shown the demonstration then guesses the back office.
         identifier_passwords: '%env(default::DEMO_IDENTIFIER_PASSWORDS)%'
+
+        # The servers the demonstration writes to besides its database, by a name of the application's choosing: their address as the demo environment has it (search: '%env(resolve:TYPESENSE_HOST)%'). The demo environment refuses to start - and demo:reset to run - on one whose address does not carry "demo", or is empty: a search index, a storage of its own, as its database.
+        servers:
+
+            # Prototype
+            name:                 ~
 
         # Identifiers of declared demonstration accounts this site leaves out.
         exclude:              []

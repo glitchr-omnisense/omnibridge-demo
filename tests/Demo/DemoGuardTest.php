@@ -101,6 +101,25 @@ class DemoGuardTest extends TestCase
         }
     }
 
+    /** base.demo.servers: each address carries "demo", as the database's name does; an empty one is refused too. */
+    public function testAServerNotNamedAfterTheDemonstrationIsRefused(): void
+    {
+        $guard = static fn (array $servers, string $environment = 'demo'): DemoGuard => new DemoGuard(new DemoMode($environment), false, 'mysql://database:3306/site', null, $servers);
+
+        $guard([])->check();
+        $guard(['search' => 'site-demo-search', 'storage' => 'https://s3.example.org/site-DEMO'])->check();
+        $guard(['search' => 'site-search'], 'prod')->check();
+
+        foreach ([['search' => 'site-search'], ['search' => 'site-demo-search', 'storage' => 's3.example.org/site'], ['search' => ''], ['search' => null]] as $servers) {
+            try {
+                $guard($servers)->check();
+                $this->fail('Not refused: '.json_encode($servers));
+            } catch (DemoRefusedException $refused) {
+                $this->assertStringContainsString('base.demo.servers.', $refused->getMessage());
+            }
+        }
+    }
+
     public function testNoProductionDatabaseNamedIsRefused(): void
     {
         $this->expectException(DemoRefusedException::class);
